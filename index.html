@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Turma B03 | Biblioteca Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs modular (v12.11.0) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js",
+                "firebase/auth": "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js",
+                "firebase/analytics": "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js"
+            }
+        }
+    </script>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Inter',sans-serif;
+        }
+
+        /* LOGIN */
+        #loginPage{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background: linear-gradient(rgba(10,10,20,0.7),rgba(10,10,20,0.7)), url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSud81mtDVOpBij4adouc5vkCdQZbhhQ6lcsg&s");
+            background-size:cover;
+            background-position:center;
+            color:white;
+        }
+
+        .login-box{
+            background:rgba(255,255,255,0.1);
+            padding:30px;
+            border-radius:20px;
+            width:360px;
+            text-align:center;
+            backdrop-filter:blur(12px);
+            box-shadow:0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .login-box h1{
+            margin-bottom:20px;
+            font-weight:700;
+        }
+
+        .login-box input{
+            width:100%;
+            padding:12px;
+            margin:8px 0;
+            border:none;
+            border-radius:10px;
+            background:rgba(255,255,255,0.9);
+            font-size:15px;
+        }
+
+        .btn-primary{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#2563eb;
+            color:white;
+            font-weight:600;
+            cursor:pointer;
+            margin-top:10px;
+            transition:0.2s;
+        }
+
+        .btn-primary:hover{
+            background:#1d4ed8;
+        }
+
+        .btn-google{
+            background:#db4437;
+            margin-top:12px;
+        }
+        .btn-google:hover{
+            background:#c33c2f;
+        }
+        .btn-facebook{
+            background:#1877f2;
+            margin-top:8px;
+        }
+        .btn-facebook:hover{
+            background:#0e5ec7;
+        }
+        .btn-secondary{
+            background:transparent;
+            border:1px solid rgba(255,255,255,0.5);
+            margin-top:8px;
+        }
+        .btn-secondary:hover{
+            background:rgba(255,255,255,0.2);
+        }
+        .divider{
+            margin:15px 0 10px;
+            font-size:13px;
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+        .divider::before, .divider::after{
+            content:"";
+            flex:1;
+            height:1px;
+            background:rgba(255,255,255,0.3);
+        }
+        .error-msg{
+            color:#ffb3b3;
+            font-size:13px;
+            margin:8px 0 0;
+            background:rgba(0,0,0,0.5);
+            border-radius:8px;
+            padding:5px;
+        }
+        .auth-link{
+            margin-top:12px;
+            font-size:13px;
+            cursor:pointer;
+            text-decoration:underline;
+            opacity:0.8;
+        }
+        .auth-link:hover{
+            opacity:1;
+        }
+
+        /* BIBLIOTECA */
+        #bibliotecaPage{
+            display:none;
+            background:#f1f5f9;
+            color:#111827;
+            padding-top:70px;
+            min-height:100vh;
+            flex-direction: column;
+        }
+
+        nav{
+            position:fixed;
+            top:0;
+            left:0;
+            right:0;
+            background:white;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:14px 24px;
+            box-shadow:0 3px 10px rgba(0,0,0,0.08);
+            z-index:1000;
+        }
+
+        .logo{
+            font-weight:700;
+            font-size:18px;
+            background:linear-gradient(135deg,#2563eb,#0f766e);
+            background-clip:text;
+            -webkit-background-clip:text;
+            color:transparent;
+        }
+
+        .nav-actions{
+            display:flex;
+            gap:15px;
+            align-items:center;
+        }
+        #userGreeting{
+            font-size:14px;
+            font-weight:500;
+            background:#eef2ff;
+            padding:5px 12px;
+            border-radius:30px;
+        }
+        .nav-actions button{
+            padding:6px 16px;
+            border:none;
+            border-radius:30px;
+            cursor:pointer;
+            background:#2563eb;
+            color:white;
+            font-weight:500;
+        }
+
+        .hero{
+            text-align:center;
+            margin:20px 0;
+        }
+        .hero input{
+            width:100%;
+            max-width:400px;
+            padding:12px;
+            border-radius:40px;
+            border:1px solid #cbd5e1;
+        }
+
+        .books-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+            gap:20px;
+            padding:20px 24px 30px;
+        }
+
+        .book-card{
+            background:white;
+            border-radius:16px;
+            overflow:hidden;
+            box-shadow:0 6px 14px rgba(0,0,0,0.05);
+            transition:transform 0.2s, box-shadow 0.2s;
+            cursor:pointer;
+        }
+        .book-card:hover{
+            transform:translateY(-5px);
+            box-shadow:0 12px 20px rgba(0,0,0,0.1);
+        }
+        .book-card img{
+            width:100%;
+            height:220px;
+            object-fit:cover;
+        }
+        .book-info{
+            padding:12px;
+        }
+        .book-info h3{
+            font-size:15px;
+        }
+
+        .modal-overlay{
+            position:fixed;
+            top:0;
+            left:0;
+            right:0;
+            bottom:0;
+            background:rgba(0,0,0,0.8);
+            display:none;
+            justify-content:center;
+            align-items:center;
+            z-index:2000;
+        }
+        .modal-overlay.active{
+            display:flex;
+        }
+        .modal{
+            width:90%;
+            max-width:550px;
+            border-radius:24px;
+            background:white;
+            padding:25px;
+            position:relative;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-img {
+            width: 140px;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .modal-buttons{
+            display:flex;
+            flex-direction: column;
+            gap:12px;
+            margin-top:20px;
+        }
+        .btn-download, .btn-action{
+            width: 100%;
+            padding:12px;
+            border-radius:40px;
+            color:white;
+            text-decoration:none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-download { background:#16a34a; }
+        .btn-blue { background:#2563eb; }
+        .btn-whatsapp { background:#075e54; }
+        .close{
+            position:absolute;
+            top:15px;
+            right:20px;
+            font-size:26px;
+            cursor:pointer;
+        }
+
+        footer{
+            background:#035555;
+            color:white;
+            padding:50px 20px;
+            margin-top:40px;
+            width:100%;
+        }
+        .footer-container{
+            max-width:1200px;
+            margin:auto;
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:30px;
+        }
+        .footer-title{
+            font-weight:700;
+            margin-bottom:10px;
+        }
+        .footer-links a, .footer-links span{
+            display:block;
+            color:#cbd5f5;
+            text-decoration:none;
+            margin:6px 0;
+            font-size:14px;
+            cursor: pointer;
+        }
+        .footer-links a:hover, .footer-links span:hover{
+            color:white;
+        }
+        .footer-bottom{
+            text-align:center;
+            margin-top:30px;
+            font-size:13px;
+            color:#94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginPage">
+    <div class="login-box">
+        <h1>📚 Turma B03</h1>
+        <p style="margin-bottom:12px; font-size:14px;">Acesse sua biblioteca digital</p>
+        
+        <input type="email" id="loginEmail" placeholder="Email" autocomplete="email">
+        <input type="password" id="loginPassword" placeholder="Senha" autocomplete="current-password">
+        <div id="authErrorMsg" class="error-msg" style="display:none;"></div>
+        
+        <button id="signInBtn" class="btn-primary">Entrar</button>
+        <button id="signUpBtn" class="btn-primary btn-secondary">Criar nova conta</button>
+        
+        <div class="divider">ou</div>
+        
+        <button id="googleSignInBtn" class="btn-primary btn-google">🔵 Entrar com Google</button>
+        <button id="facebookSignInBtn" class="btn-primary btn-facebook">📘 Entrar com Facebook</button>
+        
+        <div class="auth-link" id="resetPasswordLink">Esqueceu a senha?</div>
+    </div>
+</div>
+
+<div id="bibliotecaPage">
+    <nav>
+        <div class="logo">📖 B03 Biblioteca Digital</div>
+        <div class="nav-actions">
+            <span id="userGreeting">Olá, Visitante</span>
+            <button id="logoutBtnNav">Sair</button>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>📘 Acervo 11ª Classe</h1>
+        <input type="text" id="searchInput" placeholder="Buscar por título, autor ou matéria...">
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <span class="close" id="modalClose">×</span>
+            <img id="modalCover" class="modal-img" src="" alt="Capa">
+            <h2 id="modalTitle"></h2>
+            <p id="modalSubInfo" style="margin-bottom: 10px; font-size: 14px;"></p>
+            <div id="modalDesc" style="text-align: left; font-size: 14px; color: #4b5563; line-height: 1.6;"></div>
+            <div class="modal-buttons" id="modalButtonsContainer"></div>
+        </div>
+    </div>
+
+    <!-- FOOTER agora dentro da bibliotecaPage, só aparece após login -->
+    <footer>
+        <div class="footer-container">
+            <div><div class="footer-title">Portal B03</div><p>Biblioteca digital da Turma B03 com livros da 11ª classe organizados para estudo.</p></div>
+            <div class="footer-links"><div class="footer-title">Links</div><span onclick="openSobre()">📌 Sobre Nós</span><a href="#">Biblioteca</a><a href="https://whatsapp.com/channel/0029VbCU5a7ICVfrCi76io0f">Contato</a></div>
+            <div class="footer-links"><div class="footer-title">Comunidade</div><a href="https://whatsapp.com/channel/0029VbCf5Yp9MF8yAt3N0m46" target="_blank">📱 Canal WhatsApp</a><a href="https://chat.whatsapp.com/LMMyHJz6ILoHkVyg2yDilA" target="_blank">👥 Grupo Turma B03</a></div>
+            <div class="footer-links"><div class="footer-title">Legal</div><span onclick="openTermos()">Termos de Uso</span><span onclick="openPrivacidade()">Política de Privacidade</span></div>
+        </div>
+        <div class="footer-bottom">© 2026 Turma B03 — Portal Educacional. Powered by ARSADM Development Studio.</div>
+    </footer>
+</div>
+
+<script type="module">
+    // ========== FIREBASE CONFIG (fornecida pelo usuário) ==========
+    import { initializeApp } from "firebase/app";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, sendPasswordResetEmail, onAuthStateChanged, signOut } from "firebase/auth";
+    import { getAnalytics } from "firebase/analytics";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBk5pEtfaFVxi-KmKvRxjkqGZHxUAPTK6g",
+        authDomain: "arsadmtv.firebaseapp.com",
+        projectId: "arsadmtv",
+        storageBucket: "arsadmtv.firebasestorage.app",
+        messagingSenderId: "768189403410",
+        appId: "1:768189403410:web:d66f99c7ed54857b77e3cb",
+        measurementId: "G-NH2D5WKXNV"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    
+    // Elementos da interface
+    const loginPage = document.getElementById("loginPage");
+    const bibliotecaPage = document.getElementById("bibliotecaPage");
+    const emailInput = document.getElementById("loginEmail");
+    const passwordInput = document.getElementById("loginPassword");
+    const errorMsgDiv = document.getElementById("authErrorMsg");
+    const signInBtn = document.getElementById("signInBtn");
+    const signUpBtn = document.getElementById("signUpBtn");
+    const googleBtn = document.getElementById("googleSignInBtn");
+    const facebookBtn = document.getElementById("facebookSignInBtn");
+    const resetLink = document.getElementById("resetPasswordLink");
+    const logoutBtn = document.getElementById("logoutBtnNav");
+    const userGreetingSpan = document.getElementById("userGreeting");
+    
+    function showError(message) {
+        errorMsgDiv.style.display = "block";
+        errorMsgDiv.innerText = message;
+        setTimeout(() => {
+            errorMsgDiv.style.display = "none";
+        }, 4000);
+    }
+    
+    function clearError() {
+        errorMsgDiv.style.display = "none";
+    }
+    
+    // Atualiza UI conforme estado de login
+    function updateUILoggedIn(user) {
+        if (user) {
+            loginPage.style.display = "none";
+            bibliotecaPage.style.display = "flex";  // flex para ocupar altura total
+            const displayName = user.displayName || user.email?.split('@')[0] || "Estudante";
+            userGreetingSpan.innerText = `👋 Olá, ${displayName}`;
+        } else {
+            loginPage.style.display = "flex";
+            bibliotecaPage.style.display = "none";
+            userGreetingSpan.innerText = "Olá, Visitante";
+            if (emailInput) emailInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+            clearError();
+        }
+    }
+    
+    // Observador de autenticação
+    onAuthStateChanged(auth, (user) => {
+        updateUILoggedIn(user);
+    });
+    
+    // LOGIN com Email/Senha
+    signInBtn.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || !password) {
+            showError("Preencha email e senha.");
+            return;
+        }
+        clearError();
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+            if (err.code === 'auth/user-not-found') showError("Usuário não encontrado. Crie uma conta.");
+            else if (err.code === 'auth/wrong-password') showError("Senha incorreta.");
+            else showError("Erro: " + err.message);
+        }
+    });
+    
+    // CRIAR CONTA
+    signUpBtn.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || !password) {
+            showError("Preencha email e senha para criar conta.");
+            return;
+        }
+        if (password.length < 6) {
+            showError("A senha deve ter pelo menos 6 caracteres.");
+            return;
+        }
+        clearError();
+        try {
+            await createUserWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+            if (err.code === 'auth/email-already-in-use') showError("Email já registrado. Faça login.");
+            else showError("Falha ao criar conta: " + err.message);
+        }
+    });
+    
+    // Google Sign-In
+    googleBtn.addEventListener("click", async () => {
+        const provider = new GoogleAuthProvider();
+        provider.addScope('profile');
+        provider.addScope('email');
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (err) {
+            if (err.code === 'auth/popup-closed-by-user') showError("Popup fechado antes da autenticação.");
+            else showError("Erro Google: " + err.message);
+        }
+    });
+    
+    // Facebook Sign-In (requer configuração no Firebase Console e Facebook Developer)
+    facebookBtn.addEventListener("click", async () => {
+        const provider = new FacebookAuthProvider();
+        provider.addScope('email');
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (err) {
+            if (err.code === 'auth/account-exists-with-different-credential') 
+                showError("Já existe uma conta com o mesmo email usando outro provedor.");
+            else showError("Erro Facebook: " + err.message);
+        }
+    });
+    
+    // Reset de senha
+    resetLink.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        if (!email) {
+            showError("Digite seu email para recuperar a senha.");
+            return;
+        }
+        try {
+            await sendPasswordResetEmail(auth, email);
+            alert("✅ Link de redefinição enviado para " + email);
+        } catch (err) {
+            showError("Erro: " + (err.message || "Email inválido ou não registrado."));
+        }
+    });
+    
+    // Logout
+    logoutBtn.addEventListener("click", async () => {
+        await signOut(auth);
+    });
+    
+    // =========== LIVROS E FUNÇÕES DA BIBLIOTECA ==========
+    const books = [
+        { id:1, title:"Inglês da 11ª Classe", author:"Pre-universitário Longman – Moçambique 2010", seccao:"Ciencia e Letras", desc:"Livro completo de Inglês para 11ª classe.", img:"https://livromoz.com/wp-content/uploads/2024/08/Imagem-WhatsApp-2024-08-17-as-23.34.17_8da4da33-224x300.jpg", download:"https://drive.usercontent.google.com/download?id=1Zq-Mq8r2ZVWwsXoqW4CYnIgmpe660b8h&export=download" },
+        { id:2, title:"Biologia da 11ª Classe", author:"Pre-universitário Longman – Moçambique 2010", seccao:"Ciencia", desc:"Biologia essencial.", img:"https://livromoz.com/wp-content/uploads/2024/08/IMG-20240817-WA0003-211x300.jpg", download:"https://drive.usercontent.google.com/download?id=1WfWA3DKojJS4X_yhfpuSYJJaTUWXo0YE&export=download" },
+        { id:3, title:"Matemática da 11ª Classe", author:"Pre-universitário Longman – Moçambique 2010", seccao:"Ciencia e Letra", desc:"Matemática completa.", img:"https://mozpdf.com/wp-content/uploads/2025/07/Matematica-da-11a-Classe-Plural-Editores-%E2%80%93-Mocambique-2009-Livro-em-PDF-MozEstuda.com_-pdf.jpg", download:"https://drive.usercontent.google.com/download?id=1IZHns_x3ZpeshRI1ZU5hgTlZpJ19yGB2&export=download" },
+        { id:4, title:"Física da 11ª Classe", author:"Pre-universitário Longman – Moçambique 2010", seccao:"Ciencia", desc:"Física teórica e prática.", img:"https://mozpdf.com/wp-content/uploads/2025/07/Fisica-da-11a-Classe-Texto-Editores-%E2%80%93-Mocambique-Livro-em-PDF-MozEstuda.com_-pdf.jpg", download:"https://drive.usercontent.google.com/download?id=1ZfaZnIa-2_v8V_NrWnGCJYwArL2Yi9us&export=download" },
+        { id:5, title:"Português da 11ª Classe", author:"Pre-universitário Longman – Moçambique 2010", seccao:"Ciencia e Letras", desc:"Gramática e literatura.", img:"https://mozpdf.com/wp-content/uploads/2025/07/Portugues-da-11a-Classe-Pre-universitario-Pearson-Mocambique-Livro-em-PDF-MozEstuda.com_-pdf.jpg", download:"https://drive.usercontent.google.com/download?id=1cfHjadZHgVl5AgrAq1eHB63n2wm0k7D
